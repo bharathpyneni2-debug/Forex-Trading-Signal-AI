@@ -8,27 +8,24 @@ from sklearn.metrics import (
     accuracy_score,
     classification_report,
     confusion_matrix,
-    precision_score,
-    recall_score,
     f1_score
 )
 
-# Project folders
+# Project paths
 BASE_DIR = Path(__file__).resolve().parent.parent
 DATA_DIR = BASE_DIR / "outputs"
 MODEL_DIR = BASE_DIR / "models"
 
 MODEL_DIR.mkdir(parents=True, exist_ok=True)
 
-# Load dataset
+# Load data
 df = pd.read_csv(DATA_DIR / "forex_technical_indicators.csv")
 
-# Create next-period direction target
+# Create next-period target
 df["Target"] = (
     df["Close"].shift(-1) > df["Close"]
 ).astype(int)
 
-# Features
 features = [
     "Open", "High", "Low", "Close",
     "Volume", "Spread", "SMA_20",
@@ -36,130 +33,101 @@ features = [
     "MACD_Signal"
 ]
 
-# Remove missing values
-df = df.dropna(subset=features + ["Target"])
+df = df.dropna(subset=features + ["Target"]).reset_index(drop=True)
 
 X = df[features]
 y = df["Target"]
 
-# Chronological 80/20 split
-split = int(len(df) * 0.8)
+# Chronological 60/20/20 split
+n = len(df)
+train_end = int(n * 0.60)
+val_end = int(n * 0.80)
 
-X_train = X.iloc[:split]
-X_test = X.iloc[split:]
+X_train = X.iloc[:train_end]
+X_val = X.iloc[train_end:val_end]
+X_test = X.iloc[val_end:]
 
-y_train = y.iloc[:split]
-y_test = y.iloc[split:]
+y_train = y.iloc[:train_end]
+y_val = y.iloc[train_end:val_end]
+y_test = y.iloc[val_end:]
 
-print("\nFOREX MODEL IMPROVEMENT")
+print("\nLEAKAGE-FREE MODEL EVALUATION")
 print("=" * 45)
 print("Training records:", len(X_train))
+print("Validation records:", len(X_val))
 print("Testing records:", len(X_test))
 
-print("\nTraining target distribution:")
-print(y_train.value_counts().sort_index())
+# Train candidate models
+candidates = []
 
-# Candidate class weights
-class_weights = [
-    "balanced",
-    {0: 1, 1: 1.5},
-    {0: 1, 1: 2},
-    {0: 1, 1: 3}
-]
-
-best_model = None
-best_threshold = None
-best_score = -1
-best_results = None
-
-# Test different models and thresholds
-for weight in class_weights:
-
+for weight in ["balanced", None]:
     model = RandomForestClassifier(
         n_estimators=300,
-        max_depth=5,
-        min_samples_leaf=5,
-        random_state=42,
-        class_weight=weight
+        max_depth=4,
+        min_samples_leaf=8,
+        class_weight=weight,
+        random_state=42
     )
 
     model.fit(X_train, y_train)
 
-    # UP probability
-    probabilities = model.predict_proba(X_test)[:, 1]
+    probabilities = model.predict_proba(X_val)[:, 1]
 
-    for threshold in [0.30, 0.35, 0.40, 0.45, 0.50]:
-
-        predictions = (
-            probabilities >= threshold
-        ).astype(int)
-
-        up_precision = precision_score(
-            y_test, predictions,
-            pos_label=1, zero_division=0
-        )
-
-        up_recall = recall_score(
-            y_test, predictions,
-            pos_label=1, zero_division=0
-        )
+    for threshold in [0.40, 0.45, 0.50, 0.55, 0.60]:
+        predictions = (probabilities >= threshold).astype(int)
 
         up_f1 = f1_score(
-            y_test, predictions,
-            pos_label=1, zero_division=0
+            y_val, predictions,
+            pos_label=1,
+            zero_division=0
         )
 
-        accuracy = accuracy_score(
-            y_test, predictions
-        )
+        candidates.append({
+            "model": model,
+            "threshold": threshold,
+            "validation_f1": up_f1,
+            "weight": weight
+        })
 
         print(
-            f"\nWeight: {weight} | "
-            f"Threshold: {threshold:.2f} | "
-            f"Accuracy: {accuracy:.3f} | "
-            f"UP Precision: {up_precision:.3f} | "
-            f"UP Recall: {up_recall:.3f} | "
-            f"UP F1: {up_f1:.3f}"
+            f"Weight={weight}, Threshold={threshold:.2f}, "
+            f"Validation UP F1={up_f1:.4f}"
         )
 
-        # Select model using UP F1-score
-        if up_f1 > best_score:
-            best_score = up_f1
-            best_model = model
-            best_threshold = threshold
-            best_results = predictions.copy()
+# Select using validation data only
+best = max(candidates, key=lambda item: item["validation_f1"])
 
-# Final evaluation
-print("\nBEST MODEL RESULTS")
+best_model = best["model"]
+best_threshold = best["threshold"]
+
+# Evaluate once on untouched test data
+test_probabilities = best_model.predict_proba(X_test)[:, 1]
+test_predictions = (
+    test_probabilities >= best_threshold
+).astype(int)
+
+print("\nFINAL TEST RESULTS")
 print("=" * 45)
-
-print("Best threshold:", best_threshold)
-print("Best UP F1-score:", round(best_score, 4))
-
-print("\nAccuracy (%):",
-      round(accuracy_score(y_test, best_results) * 100, 2))
+print("Selected weight:", best["weight"])
+print("Selected threshold:", best_threshold)
+print("Validation UP F1:", round(best["validation_f1"], 4))
+print("Test accuracy (%):", round(
+    accuracy_score(y_test, test_predictions) * 100, 2
+))
 
 print("\nClassification Report:")
-print(
-    classification_report(
-        y_test,
-        best_results,
-        labels=[0, 1],
-        target_names=["DOWN", "UP"],
-        zero_division=0
-    )
-)
+print(classification_report(
+    y_test,
+    test_predictions,
+    labels=[0, 1],
+    target_names=["DOWN", "UP"],
+    zero_division=0
+))
 
 print("\nConfusion Matrix:")
-print(
-    confusion_matrix(
-        y_test,
-        best_results,
-        labels=[0, 1]
-    )
-)
+print(confusion_matrix(y_test, test_predictions, labels=[0, 1]))
 
-# Save model and selected threshold
+# Save model
 joblib.dump(
     {
         "model": best_model,
@@ -169,5 +137,4 @@ joblib.dump(
     MODEL_DIR / "forex_random_forest.pkl"
 )
 
-print("\nImproved model saved successfully.")
-print("Model training completed.")
+print("\nModel saved successfully.")
