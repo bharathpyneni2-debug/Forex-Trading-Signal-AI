@@ -1,0 +1,21 @@
+Metric,Value
+Total Forex Records,500.0
+BUY Signals,126.0
+SELL Signals,14.0
+HOLD Signals,360.0
+BUY Percentage,25.2
+SELL Percentage,2.8000000000000003
+HOLD Percentage,72.0
+Average RSI,53.60169444552872
+Average Spread,1.4056000000000002
+Total Trades,150.0
+Total Trade PnL,1915.0
+Average Trade PnL,12.766666666666667
+Winning Trades,84.0
+Losing Trades,66.0
+Win Rate Percentage,56.00000000000001
+Monte Carlo Mean PnL,4871.33722
+Monte Carlo Median PnL,1472.13
+Monte Carlo VaR 95,-165865.703
+Monte Carlo CVaR 95,-198183.87039999999
+Monte Carlo Loss Probability,49.5

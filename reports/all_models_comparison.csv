@@ -1,0 +1,5 @@
+Model,Accuracy,Precision_UP,Recall_UP,F1_UP
+Logistic Regression,51.0,50.0,93.88,65.25
+Gradient Boosting,50.0,48.28,28.57,35.9
+Random Forest,54.0,100.0,6.12,11.54
+XGBoost,50.0,40.0,4.08,7.41

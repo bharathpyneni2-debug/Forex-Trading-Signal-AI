@@ -1,30 +1,38 @@
 Forex Trading Signal AI Agent
 
-Project Overview
+1. Project Overview
 
-This project develops a data analytics and machine learning system to analyze Forex market data, generate trading signals, evaluate trading strategies, and assess financial risk.
+The Forex Trading Signal AI Agent is a data analytics and machine learning project designed to analyze foreign exchange market data, generate BUY, SELL, and HOLD signals, compare predictive models, and evaluate trading performance and financial risk.
 
-Objectives
+The project combines technical indicators, machine learning, reinforcement learning, backtesting, Monte Carlo simulation, and interactive dashboards.
 
-- Analyze historical Forex price data.
+2. Project Objectives
+
+- Analyze and clean historical Forex datasets.
 - Perform Exploratory Data Analysis (EDA).
 - Calculate technical indicators.
-- Generate BUY, SELL, and HOLD signals.
-- Train and compare machine learning models.
-- Evaluate model performance using classification metrics.
-- Perform backtesting and Monte Carlo risk analysis.
+- Generate BUY, SELL, and HOLD trading signals.
+- Develop and compare machine learning models.
+- Implement a Q-learning reinforcement learning agent.
+- Build an ensemble prediction model.
+- Perform walk-forward validation.
+- Evaluate trading performance and financial risk.
+- Develop interactive dashboards using Streamlit and Power BI.
 
-Technologies Used
+3. Technologies Used
 
 - Python
-- Pandas
-- NumPy
+- Pandas and NumPy
 - Matplotlib
 - Scikit-learn
+- XGBoost
 - Joblib
-- VS Code
+- Streamlit
+- Power BI
+- DAX
+- Visual Studio Code
 
-Project Structure
+4. Project Structure
 
 Forex_Trading_Signal_AI/
 │
@@ -37,64 +45,136 @@ Forex_Trading_Signal_AI/
 ├── outputs/
 └── README.md
 
-Technical Indicators
+5. Data Processing and EDA
 
-- SMA 20
-- SMA 50
-- RSI 14
-- MACD
+The project uses three datasets:
+
+- Forex price data
+- Trade log data
+- Monte Carlo scenarios
+
+Data cleaning, validation, missing-value checks, and exploratory analysis were performed.
+
+The historical price dataset contains 500 EUR/USD records.
+
+6. Technical Indicators
+
+The following indicators were calculated:
+
+- Simple Moving Average (SMA 20)
+- Simple Moving Average (SMA 50)
+- Relative Strength Index (RSI 14)
+- Moving Average Convergence Divergence (MACD)
 - MACD Signal
 
-Machine Learning Models
+Trading signals are generated using indicator-based rules.
+
+7. Machine Learning Models
+
+The following models were implemented:
 
 - Random Forest
 - Logistic Regression
 - Gradient Boosting
+- XGBoost
+- Random Forest and XGBoost Ensemble
 
-Model Evaluation
+Models were evaluated using accuracy, precision, recall, F1-score, and confusion matrices.
 
-The models are compared using accuracy, precision, recall, and F1-score.
+A separate Random Forest experiment achieved approximately 53.85% test accuracy. Results across experiments varied, and predictive performance remains limited.
 
-Logistic Regression achieved the best validation UP-class F1-score among the three tested models. Its final test accuracy was approximately 49.45%.
+8. Reinforcement Learning
 
-Risk Analysis
+A Q-learning agent was implemented to evaluate BUY, HOLD, and SELL actions.
+
+The implementation includes:
+
+- State representation
+- Reward calculation
+- Episode-based training
+- Cumulative reward evaluation
+
+9. Backtesting and Risk Analysis
 
 The project includes:
 
-- Strategy backtesting
+- Trading strategy backtesting
 - Maximum drawdown
 - Annualized volatility
 - Sharpe ratio
+- Active-period win rate
 - Monte Carlo simulation
 - Value at Risk (VaR)
 - Conditional Value at Risk (CVaR)
+- Currency-pair performance analysis
+- Walk-forward validation
 
-Results and Visualizations
+Walk-forward validation achieved approximately 50.21% average accuracy across five test folds.
 
-The "reports/" folder contains:
+10. Dashboards
+
+Streamlit Dashboard
+
+An interactive dashboard was developed with:
+
+- Overview
+- Forex Analysis
+- Trading Signals
+- Model Performance
+- Risk Analysis
+- Backtesting
+
+Run using:
+
+python -m streamlit run dashboards/app.py
+
+Power BI Dashboard
+
+A Power BI dashboard was created with DAX measures and visualizations covering:
+
+- Total Forex Records
+- BUY, SELL, and HOLD signals
+- Total Trades
+- Winning and Losing Trades
+- Win Rate
+- Total and Average PnL
+- Profit Factor
+- Monte Carlo performance
+- Currency-pair PnL comparison
+- Forex closing-price trend
+- Trading signal distribution
+- Trade performance table
+
+Power BI report: "Bharath_PowerBI.pbix"
+
+11. Results and Visualizations
+
+The reports folder includes:
 
 - Forex price trend
 - Moving averages
 - RSI and MACD charts
 - Trade PnL distribution
-- Monte Carlo analysis
-- Confusion matrix
 - Feature importance
 - Model comparison charts
-- Final project summary
+- Confusion matrices
+- Monte Carlo distribution
+- Reinforcement learning rewards
+- Walk-forward accuracy
+- Currency-pair risk charts
 
-Important Disclaimer
+12. Important Limitations
 
-This project is for educational and analytical purposes only. The model results do not establish that the strategy is profitable or suitable for live trading. Transaction costs, slippage, and further out-of-sample testing are necessary before real-world use.
+- Historical price data is available only for EUR/USD.
+- Other currency-pair comparisons use the supplied trade log, not complete historical price series.
+- Model predictive performance is relatively weak.
+- Backtesting uses simplified assumptions and does not fully account for transaction costs and slippage.
+- Further out-of-sample testing is required before any real-world trading application.
 
-How to Run
+13. Disclaimer
 
-Install dependencies:
+This project is intended for educational and analytical purposes only. Its predictions and trading signals should not be treated as financial advice or guarantees of profitability.
 
-pip install pandas numpy matplotlib scikit-learn joblib
+14. Author
 
-Run the Python scripts from the project root directory using:
-
-python src/inspect_data.py
-
-Run other scripts in the "src/" folder as required.
+Bharath Naidu
